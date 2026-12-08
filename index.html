@@ -46,15 +46,21 @@ async function start(){
     gain.gain.value=+vol.value;
     an.fftSize=1024;
     src.connect(an);
-    src.connect(gain);
-    gain.connect(ctx.destination);
+    const hp=ctx.createBiquadFilter(),gate=ctx.createGain();
+    let last=0;
+    hp.type='highpass';
+    hp.frequency.value=150;
+    src.connect(hp);
+    hp.connect(gate);
+    gate.connect(gain);    gain.connect(ctx.destination);
     const mine=ctx;
     (function meter(){
       if(ctx!==mine)return;
       an.getFloatTimeDomainData(data);
       level.value=Math.sqrt(data.reduce((s,x)=>s+x*x,0)/data.length);
-      requestAnimationFrame(meter);
-    })();
+      if(level.value>0.04)last=performance.now();
+      gate.gain.setTargetAtTime(performance.now()-last<300?1:0,ctx.currentTime,0.02);
+      requestAnimationFrame(meter);    })();
     go.textContent='Stop microphone';
     go.className='on';
     msg.textContent='Live. Speak now.';
