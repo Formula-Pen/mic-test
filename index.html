@@ -10,14 +10,14 @@ body{font:17px/1.5 system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24
 button{width:100%;min-height:96px;border:0;border-radius:20px;background:#1855c4;color:#fff;font:700 1.4rem system-ui,sans-serif}
 button.on{background:#b3261e}
 label{display:block;margin:28px 0}
-input,meter{width:100%}
+input,meter{width:100%} #num{display:block;font-size:2.5rem}
 </style>
 </head>
 <body>
 <h1>Speaker mic test</h1>
 <p>Connect your Bluetooth speaker first. Keep the phone close to your mouth and away from the speaker.</p>
 <button id="go">Start microphone</button>
-<label>Volume<input id="vol" type="range" min="0" max="3" step="0.1" value="0.5"></label>
+<label>Volume: <b id="num">0.5</b><input id="vol" type="range" min="0" max="1.5" step="0.1" value="0.5"></label>
 <meter id="level" min="0" max="0.5" value="0" aria-label="Microphone level"></meter>
 <p id="msg" role="status">Microphone is off.</p>
 <script>
@@ -71,7 +71,7 @@ async function start(){
 }
 
 go.onclick=()=>{if(busy)return;ctx?stop():start()};
-vol.oninput=()=>{if(gain)gain.gain.value=+vol.value};
+vol.oninput=()=>{document.getElementById('num').textContent=vol.value;if(gain)gain.gain.value=+vol.value};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx&&!busy)stop('Stopped because you left the page.')});
 </script>
 </body>
