@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker mic test</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.5 system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24px;text-align:center}
+button{width:100%;min-height:96px;border:0;border-radius:20px;background:#1855c4;color:#fff;font:700 1.4rem system-ui,sans-serif}
+button.on{background:#b3261e}
+label{display:block;margin:28px 0}
+input,meter{width:100%}
+</style>
+</head>
+<body>
+<h1>Speaker mic test</h1>
+<p>Connect your Bluetooth speaker first. Keep the phone close to your mouth and away from the speaker.</p>
+<button id="go">Start microphone</button>
+<label>Volume<input id="vol" type="range" min="0" max="3" step="0.1" value="0.5"></label>
+<meter id="level" min="0" max="0.5" value="0" aria-label="Microphone level"></meter>
+<p id="msg" role="status">Microphone is off.</p>
+<script>
+const go=document.getElementById('go'),vol=document.getElementById('vol'),level=document.getElementById('level'),msg=document.getElementById('msg');
+let ctx=null,stream=null,gain=null,busy=false;
+
+function stop(text){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(ctx)ctx.close();
+  ctx=stream=gain=null;
+  level.value=0;
+  go.textContent='Start microphone';
+  go.className='';
+  msg.textContent=text||'Microphone is off.';
+}
+
+async function start(){
+  busy=true;
+  msg.textContent='Starting…';
+  try{
+    ctx=new AudioContext({latencyHint:'interactive'});
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    await ctx.resume();
+    const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser(),data=new Float32Array(1024);
+    gain=ctx.createGain();
+    gain.gain.value=+vol.value;
+    an.fftSize=1024;
+    src.connect(an);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    const mine=ctx;
+    (function meter(){
+      if(ctx!==mine)return;
+      an.getFloatTimeDomainData(data);
+      level.value=Math.sqrt(data.reduce((s,x)=>s+x*x,0)/data.length);
+      requestAnimationFrame(meter);
+    })();
+    go.textContent='Stop microphone';
+    go.className='on';
+    msg.textContent='Live. Speak now.';
+  }catch(e){
+    stop('Could not start: '+e.message+'. Allow the microphone and open this page over https.');
+  }
+  busy=false;
+}
+
+go.onclick=()=>{if(busy)return;ctx?stop():start()};
+vol.oninput=()=>{if(gain)gain.gain.value=+vol.value};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx&&!busy)stop('Stopped because you left the page.')});
+</script>
+</body>
+</html>
