@@ -52,7 +52,7 @@ async function start(){
     hp.frequency.value=150;
     src.connect(hp);
     hp.connect(gain);
-    gain.connect(ctx.destination);
+    const d=ctx.createDelay(3);d.delayTime.value=2;gain.connect(d);d.connect(ctx.destination);
     const mine=ctx;
     (function meter(){
       if(ctx!==mine)return;
@@ -63,7 +63,7 @@ async function start(){
       requestAnimationFrame(meter);    })();
     go.textContent='Stop microphone';
     go.className='on';
-    msg.textContent='Live. Speak now.';
+    msg.textContent='Mic: '+stream.getAudioTracks()[0].label;
   }catch(e){
     stop('Could not start: '+e.message+'. Allow the microphone and open this page over https.');
   }
