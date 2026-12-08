@@ -38,8 +38,9 @@ async function start(){
   busy=true;
   msg.textContent='Starting…';
   try{
-    ctx=new AudioContext({latencyHint:'interactive'});
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    await new Promise(r=>setTimeout(r,500));
+    ctx=new AudioContext({latencyHint:'interactive'});
     await ctx.resume();
     const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser(),data=new Float32Array(1024);
     gain=ctx.createGain();
@@ -52,7 +53,7 @@ async function start(){
     hp.frequency.value=150;
     src.connect(hp);
     hp.connect(gain);
-    const d=ctx.createDelay(3);d.delayTime.value=2;gain.connect(d);d.connect(ctx.destination);
+    gain.connect(ctx.destination);
     const mine=ctx;
     (function meter(){
       if(ctx!==mine)return;
