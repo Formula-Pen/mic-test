@@ -39,7 +39,7 @@ async function start(){
   msg.textContent='Starting…';
   try{
     ctx=new AudioContext({latencyHint:'interactive'});
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
     await ctx.resume();
     const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser(),data=new Float32Array(1024);
     gain=ctx.createGain();
@@ -58,7 +58,7 @@ async function start(){
       if(ctx!==mine)return;
       an.getFloatTimeDomainData(data);
       level.value=Math.sqrt(data.reduce((s,x)=>s+x*x,0)/data.length);
-      if(level.value>0.04)last=performance.now();
+      if(level.value>0.1)last=performance.now();
       gate.gain.setTargetAtTime(performance.now()-last<300?1:0,ctx.currentTime,0.02);
       requestAnimationFrame(meter);    })();
     go.textContent='Stop microphone';
