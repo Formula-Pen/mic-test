@@ -62,7 +62,7 @@ async function start(){
       if(level.value>0.1)last=performance.now();
 
       requestAnimationFrame(meter);    })();
-    go.textContent='Stop microphone';
+    go.textContent='Mute microphone';
     go.className='on';
     msg.textContent='Mic: '+stream.getAudioTracks()[0].label;
   }catch(e){
@@ -71,8 +71,16 @@ async function start(){
   busy=false;
 }
 
-go.onclick=()=>{if(busy)return;ctx?stop():start()};
-vol.oninput=()=>{document.getElementById('num').textContent=vol.value;if(gain)gain.gain.value=+vol.value};
+go.onclick=()=>{
+  if(busy)return;
+  if(!ctx)return start();
+  const t=stream.getAudioTracks()[0];
+  t.enabled=!t.enabled;
+  ctx.resume();
+  go.textContent=t.enabled?'Mute microphone':'Unmute microphone';
+  go.className=t.enabled?'on':'';
+  msg.textContent=t.enabled?'Live. Speak now.':'Muted.';
+};vol.oninput=()=>{document.getElementById('num').textContent=vol.value;if(gain)gain.gain.value=+vol.value};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx&&!busy)stop('Stopped because you left the page.')});
 </script>
 </body>
